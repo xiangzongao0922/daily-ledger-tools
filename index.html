@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="日常账本工具：火车票退改签计算器与年终奖计税对比器。纯前端、零依赖、可离线使用。" />
+  <title>日常账本工具 · Daily Ledger Tools</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      background: #FAF8F4;
+      color: #1F2328;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: inherit; }
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding-top: calc(22px + env(safe-area-inset-top, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    }
+    .serif { font-family: "Songti SC", "Noto Serif CJK SC", "STSong", serif; }
+    .brand {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      color: #8A847C;
+      letter-spacing: 0.5px;
+    }
+    .brand .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #C84B31;
+      margin-right: 6px;
+    }
+    .title {
+      font-size: 28px;
+      line-height: 1.28;
+      font-weight: 700;
+      margin-top: 8px;
+      letter-spacing: 0.4px;
+    }
+    .en {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #5C5751;
+      letter-spacing: 0.2px;
+    }
+    .lead {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #5C5751;
+      line-height: 1.65;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 14px 0 18px;
+    }
+    .tag {
+      font-size: 11.5px;
+      color: #5C5751;
+      background: #F1ECE3;
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+    .tool {
+      display: block;
+      text-decoration: none;
+      background: #FFFFFF;
+      border: 1px solid #ECE6DB;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(60, 45, 30, 0.04);
+    }
+    .tool:hover, .tool:focus {
+      border-color: #1F2328;
+    }
+    .kicker {
+      font-size: 11.5px;
+      color: #C84B31;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tool h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .tool .suben {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: #8A847C;
+    }
+    .tool p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: #5C5751;
+      line-height: 1.6;
+    }
+    .go {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1F2328;
+    }
+    .meta {
+      background: #FFFFFF;
+      border: 1px solid #ECE6DB;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 4px 0 12px;
+    }
+    .meta h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .meta p, .meta li {
+      font-size: 13px;
+      color: #5C5751;
+      line-height: 1.6;
+    }
+    .meta ul {
+      margin: 6px 0 0 18px;
+    }
+    .repo {
+      display: block;
+      text-align: center;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #1F2328;
+      color: #FAF8F4;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .foot {
+      text-align: center;
+      font-size: 11.5px;
+      color: #A39C92;
+      line-height: 1.6;
+      padding: 10px 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand"><span class="dot"></span>小账本研究所 · 生活明白账</div>
+      <h1 class="title serif">日常账本工具</h1>
+      <p class="en">Daily Ledger Tools — Chinese personal finance calculators</p>
+      <p class="lead">把公开规则算清楚：退改签要扣多少、年终奖单独计税还是合并计税更省。打开即用，数字只在你的浏览器里计算。</p>
+      <div class="tags">
+        <span class="tag">Zero dependencies</span>
+        <span class="tag">Works offline</span>
+        <span class="tag">Mobile-first</span>
+        <span class="tag">Privacy-first</span>
+      </div>
+    </header>
+
+    <a class="tool" href="./railway-fee-calc/">
+      <div class="kicker">12306 · 退票 / 改签</div>
+      <h2 class="serif">火车票退改签计算器</h2>
+      <div class="suben">Train Ticket Refund &amp; Change Fee Calculator</div>
+      <p>按国铁集团《铁路客运价格规则》第 43、44 条（2026 年 12 月 28 日起施行）估算退票费、改签费，以及改签后再退票的常见情形。输入票价后即时出结果。</p>
+      <span class="go">打开计算器 →</span>
+    </a>
+
+    <a class="tool" href="./bonus-tax-calc/">
+      <div class="kicker">年终奖 · 单独 / 合并计税</div>
+      <h2 class="serif">年终奖计税对比器</h2>
+      <div class="suben">China Year-End Bonus Tax Optimizer</div>
+      <p>按财政部、税务总局公告 2023 年第 30 号，对比全年一次性奖金单独计税与并入综合所得计税，并提示单独计税盲区。政策适用至 2027 年 12 月 31 日。</p>
+      <span class="go">打开对比器 →</span>
+    </a>
+
+    <section class="meta">
+      <h2>怎么用 · How it works</h2>
+      <p>全部页面都是静态 HTML / CSS / JavaScript，没有后端、没有账号、没有统计脚本。计算结果仅供参考，实际以铁路 12306、车站或扣缴申报为准。</p>
+      <ul>
+        <li>100% client-side, no trackers, no CDN</li>
+        <li>Clone the repo and open <code>index.html</code> locally</li>
+      </ul>
+    </section>
+
+    <a class="repo" href="https://github.com/xiangzongao0922/daily-ledger-tools">GitHub 仓库 · Source on GitHub</a>
+    <p class="foot">MIT License · 纯前端静态站点，可直接部署到 GitHub Pages</p>
+  </div>
+</body>
+</html>
