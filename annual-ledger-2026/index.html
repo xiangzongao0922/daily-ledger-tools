@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2026年度账单存档器</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      background: #FAF8F4;
+      color: #1F2328;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+    button, input { font-family: inherit; font-size: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding-top: calc(18px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+      padding-right: calc(16px + var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+      padding-bottom: calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+      padding-left: calc(16px + var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
+    }
+    .serif { font-family: "Songti SC", "Noto Serif CJK SC", "STSong", serif; }
+    .back {
+      display: inline-block;
+      margin: 0 2px 10px;
+      font-size: 13px;
+      color: #5C5751;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+    }
+    .back:hover, .back:focus { color: #1F2328; }
+    .head { padding: 2px 2px 14px; }
+    .brand { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; font-size: 12px; color: #8A847C; letter-spacing: 0.5px; }
+    .brand .dot { width: 6px; height: 6px; border-radius: 50%; background: #C84B31; margin-right: 6px; -webkit-flex: none; flex: none; }
+    .title { font-size: 26px; line-height: 1.3; font-weight: 700; margin-top: 6px; letter-spacing: 0.5px; }
+    .sub { margin-top: 6px; font-size: 12.5px; color: #5C5751; }
+    .sub b { color: #C84B31; font-weight: 600; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #ECE6DB;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(60, 45, 30, 0.04);
+    }
+    .sec-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .presets { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -4px; }
+    .preset {
+      -webkit-flex: 1 1 30%; flex: 1 1 30%;
+      min-width: 0;
+      margin: 4px;
+      min-height: 40px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1px solid #E3DCCF;
+      background: #FAF8F4;
+      font-size: 13px;
+      color: #5C5751;
+      line-height: 1.3;
+    }
+    .preset.on { background: #1F2328; border-color: #1F2328; color: #FAF8F4; font-weight: 600; }
+    .preset.clear { color: #C84B31; border-style: dashed; }
+    .mode {
+      display: -webkit-flex; display: flex;
+      margin-top: 12px;
+      background: #F3EFE7;
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .mode button {
+      -webkit-flex: 1; flex: 1; min-width: 0;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #5C5751;
+    }
+    .mode button.on { background: #FFFFFF; color: #1F2328; font-weight: 700; box-shadow: 0 1px 4px rgba(60, 45, 30, 0.08); }
+    .mode-tip { margin-top: 8px; font-size: 12px; color: #8A847C; line-height: 1.5; }
+    .field { margin-top: 14px; }
+    .label { display: block; font-size: 13px; color: #5C5751; font-weight: 600; margin-bottom: 6px; }
+    .label .hint { font-weight: 400; color: #8A847C; font-size: 12px; margin-left: 4px; }
+    .money {
+      display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+      border: 1px solid #E3DCCF;
+      background: #FAF8F4;
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 46px;
+    }
+    .money .yen { font-size: 16px; font-weight: 600; color: #8A847C; margin-right: 6px; }
+    .money input {
+      -webkit-flex: 1; flex: 1; min-width: 0; width: 100%;
+      border: 0; outline: none; background: transparent;
+      font-size: 20px; font-weight: 700;
+      -webkit-appearance: none; appearance: none; border-radius: 0;
+      -webkit-user-select: text; user-select: text;
+    }
+    .text-in {
+      width: 100%;
+      height: 46px;
+      border: 1px solid #E3DCCF;
+      background: #FAF8F4;
+      border-radius: 12px;
+      padding: 0 12px;
+      outline: none;
+      font-size: 15px;
+      -webkit-appearance: none; appearance: none;
+      -webkit-user-select: text; user-select: text;
+    }
+    .err { display: none; margin-top: 6px; font-size: 12.5px; color: #C84B31; }
+    .err.show { display: block; }
+
+    .hero {
+      background: #1F2328;
+      color: #FAF8F4;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .hero .k { font-size: 12.5px; color: #D9CBB8; letter-spacing: 0.4px; }
+    .hero .rate { font-size: 40px; font-weight: 800; line-height: 1.15; margin-top: 2px; letter-spacing: -0.5px; }
+    .hero .rate small { font-size: 18px; font-weight: 700; margin-left: 2px; }
+    .hero .persona { margin-top: 6px; font-size: 18px; font-weight: 700; color: #F0C27A; }
+    .stats { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 8px -4px 0; }
+    .stat {
+      width: 50%;
+      padding: 8px 4px 0;
+    }
+    .stat .box { background: #FFFFFF; border: 1px solid #ECE6DB; border-radius: 14px; padding: 10px 12px; min-height: 74px; }
+    .stat .n { font-size: 12px; color: #8A847C; }
+    .stat .v { margin-top: 2px; font-size: 18px; font-weight: 800; line-height: 1.25; word-break: break-all; }
+    .stat .v.neg { color: #C84B31; }
+    .stat .v.pos { color: #2D6A4F; }
+    .empty-note { font-size: 13px; color: #5C5751; line-height: 1.6; }
+
+    .bar-wrap { margin-top: 4px; }
+    .bar {
+      display: -webkit-flex; display: flex;
+      height: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #F3EFE7;
+    }
+    .seg { height: 100%; }
+    .legend { margin-top: 10px; }
+    .leg {
+      display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #ECE6DB;
+    }
+    .leg:last-child { border-bottom: 0; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; -webkit-flex: none; flex: none; }
+    .leg .nm { -webkit-flex: 1; flex: 1; min-width: 0; color: #5C5751; }
+    .leg .pc { font-weight: 700; margin-left: 8px; }
+    .leg .amt { width: 88px; text-align: right; color: #8A847C; font-size: 12px; margin-left: 6px; }
+    .top-note { margin-top: 8px; font-size: 12.5px; color: #5C5751; }
+    .top-note b { color: #C84B31; }
+
+    .persona-card h3 { font-size: 15px; font-weight: 700; }
+    .tag {
+      display: inline-block;
+      margin-top: 8px;
+      background: #FDF1ED;
+      color: #C84B31;
+      font-weight: 700;
+      font-size: 16px;
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+    .persona-card p { margin-top: 8px; font-size: 13px; color: #5C5751; line-height: 1.65; }
+    .save-tip {
+      margin-top: 10px;
+      background: #F7F3EC;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #1F2328;
+      line-height: 1.6;
+    }
+    .save-tip b { color: #A56B12; }
+    .amber { color: #A56B12; font-weight: 800; }
+
+    .gen {
+      display: block;
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      background: #C84B31;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .gen[disabled] { background: #E3DCCF; color: #8A847C; }
+    .gen-hint { text-align: center; font-size: 12px; color: #8A847C; margin-bottom: 12px; }
+    .foot { text-align: center; font-size: 11.5px; color: #A39C92; line-height: 1.6; padding: 4px 8px 0; }
+
+    .mask {
+      display: none;
+      position: fixed;
+      left: 0; top: 0; right: 0; bottom: 0;
+      background: rgba(31, 35, 40, 0.55);
+      z-index: 20;
+      padding: 18px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mask.show { display: block; }
+    .sheet {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #FAF8F4;
+      border-radius: 18px;
+      padding: 14px 14px 16px;
+    }
+    .sheet-top { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: 10px; }
+    .sheet-top h2 { -webkit-flex: 1; flex: 1; font-size: 16px; }
+    .close { width: 32px; height: 32px; border-radius: 16px; background: #F3EFE7; font-size: 18px; line-height: 32px; color: #5C5751; }
+    .sheet img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #ECE6DB; background: #fff; }
+    .save-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #C84B31;
+    }
+    .save-sub { margin-top: 4px; text-align: center; font-size: 12px; color: #8A847C; line-height: 1.5; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="../">← 返回工具集</a>
+    <header class="head">
+      <div class="brand"><span class="dot"></span>小账本研究所 · 2026年度存档</div>
+      <h1 class="title serif">2026年度账单存档器</h1>
+      <p class="sub">填上这一年的收入和开销，<b>算出储蓄率和年度人设</b>，生成一张可保存的存档卡。</p>
+    </header>
+
+    <section class="card">
+      <div class="sec-title">先选一个示例，或自己填写</div>
+      <div class="presets" id="presets">
+        <button type="button" class="preset" data-preset="rent">租房攒钱派</button>
+        <button type="button" class="preset" data-preset="steady">稳健打工人</button>
+        <button type="button" class="preset" data-preset="taste">精致体验派</button>
+        <button type="button" class="preset clear" id="clearBtn">清空自填</button>
+      </div>
+      <div class="mode" id="mode">
+        <button type="button" class="on" data-mode="year">按年填写</button>
+        <button type="button" data-mode="month">按月填写，自动 ×12</button>
+      </div>
+      <p class="mode-tip" id="modeTip">当前按全年金额填写。切换到按月时，会把已填金额换算成月均，方便对照。</p>
+    </section>
+
+    <section class="card">
+      <div class="field" style="margin-top:0">
+        <label class="label" for="income"><span id="incomeLabel">2026 全年税后收入</span><span class="hint">（元）</span></label>
+        <div class="money"><span class="yen">¥</span><input id="income" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+        <p class="err" id="incomeErr">请输入 0 到 9999 万之间的金额，最多两位小数</p>
+      </div>
+      <div class="field">
+        <label class="label" for="housing"><span class="cat-label">住房开销</span><span class="hint">（房租 / 房贷，元）</span></label>
+        <div class="money"><span class="yen">¥</span><input id="housing" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+        <p class="err" id="housingErr">请输入 0 到 9999 万之间的金额，最多两位小数</p>
+      </div>
+      <div class="field">
+        <label class="label" for="food"><span class="cat-label">餐饮日常</span><span class="hint">（元）</span></label>
+        <div class="money"><span class="yen">¥</span><input id="food" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+        <p class="err" id="foodErr">请输入 0 到 9999 万之间的金额，最多两位小数</p>
+      </div>
+      <div class="field">
+        <label class="label" for="commute"><span class="cat-label">通勤与出行</span><span class="hint">（元）</span></label>
+        <div class="money"><span class="yen">¥</span><input id="commute" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+        <p class="err" id="commuteErr">请输入 0 到 9999 万之间的金额，最多两位小数</p>
+      </div>
+      <div class="field">
+        <label class="label" for="fun"><span class="cat-label">购物娱乐与其他</span><span class="hint">（元）</span></label>
+        <div class="money"><span class="yen">¥</span><input id="fun" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+        <p class="err" id="funErr">请输入 0 到 9999 万之间的金额，最多两位小数</p>
+      </div>
+      <div class="field">
+        <label class="label" for="best">2026 最值的一笔花销<span class="hint">（可选，最多 24 字）</span></label>
+        <input class="text-in" id="best" type="text" maxlength="24" autocomplete="off" placeholder="例如：换了新电脑、带爸妈旅行" />
+      </div>
+    </section>
+
+    <section class="hero" id="hero">
+      <div class="k">年度储蓄率</div>
+      <div class="rate" id="rateText">—</div>
+      <div class="persona" id="personaHero">填好收入和开销，马上出年度账单</div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="box"><div class="n">全年总支出</div><div class="v" id="expenseText">—</div></div></div>
+      <div class="stat"><div class="box"><div class="n" id="netLabel">全年净攒下</div><div class="v" id="netText">—</div></div></div>
+      <div class="stat"><div class="box"><div class="n">日均花销</div><div class="v" id="dailyText">—</div></div></div>
+      <div class="stat"><div class="box"><div class="n">最大头支出</div><div class="v" id="topText">—</div></div></div>
+    </div>
+
+    <section class="card" style="margin-top:12px">
+      <div class="sec-title">支出结构</div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="legend" id="legend"></div>
+      <p class="top-note" id="topNote">填好四项开销后，这里会标出各自占比。</p>
+    </section>
+
+    <section class="card persona-card">
+      <h3>2026 年度账单人设</h3>
+      <div class="tag" id="personaTag">待揭晓</div>
+      <p id="personaDesc">储蓄率和支出结构出来后，会给出一个客观的年度标签，方便你回看这一年怎么过的。</p>
+      <div class="save-tip" id="nextTip">明年省钱小账：填好开销后，会估算「购物娱乐与其他」若明年减少 10%，大约能多留多少。</div>
+    </section>
+
+    <button type="button" class="gen" id="genBtn" disabled>生成我的 2026 年度账单存档卡</button>
+    <p class="gen-hint">图片在本地生成，不会上传你填写的数字。</p>
+
+    <p class="foot">按你填写的数字在本地计算，结果仅供个人回顾参考<br />小账本研究所 · 2026年度存档</p>
+  </div>
+
+  <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <div class="sheet-top">
+        <h2 id="sheetTitle">我的 2026 年度账单存档卡</h2>
+        <button type="button" class="close" id="closeBtn" aria-label="关闭">×</button>
+      </div>
+      <img id="cardImg" alt="我的 2026 年度账单存档卡" />
+      <p class="save-note">长按图片即可保存晒图</p>
+      <p class="save-sub">若当前页面不支持长按保存，可直接截屏留存这张卡片。</p>
+    </div>
+  </div>
+
+  <canvas id="cardCanvas" class="hidden" width="1080" height="1440"></canvas>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

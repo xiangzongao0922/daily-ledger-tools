@@ -198,16 +198,17 @@ async function main() {
           h1: document.querySelector("h1") && document.querySelector("h1").textContent,
           railway: !!document.querySelector('a[href="./railway-fee-calc/"]'),
           bonus: !!document.querySelector('a[href="./bonus-tax-calc/"]'),
+          annual: !!document.querySelector('a[href="./annual-ledger-2026/"]'),
           github: !!document.querySelector('a[href="https://github.com/xiangzongao0922/daily-ledger-tools"]')
         })`);
         assert(info.h1.includes("日常账本工具"), "hub heading missing");
-        assert(info.railway && info.bonus && info.github, "hub links missing");
+        assert(info.railway && info.bonus && info.annual && info.github, "hub links missing");
         assert(errors.length === 0, "console errors: " + errors.join("; "));
       });
     });
 
     await check("calculator pages load scripts and back links", async () => {
-      for (const path of ["/railway-fee-calc/", "/bonus-tax-calc/"]) {
+      for (const path of ["/railway-fee-calc/", "/bonus-tax-calc/", "/annual-ledger-2026/"]) {
         await withPage(debugPort, async (cdp, errors) => {
           await goto(cdp, origin + path);
           const info = await evaluate(cdp, `({
@@ -322,6 +323,36 @@ async function main() {
       });
     });
 
+    await check("annual ledger computes savings rate, persona, and archive card", async () => {
+      await withPage(debugPort, async (cdp, errors) => {
+        await goto(cdp, origin + "/annual-ledger-2026/");
+        await evaluate(cdp, `document.querySelector('[data-preset="rent"]').click()`);
+        await sleep(150);
+        const r = await evaluate(cdp, `({ rate: document.getElementById("rateText").textContent, expense: document.getElementById("expenseText").textContent, net: document.getElementById("netText").textContent, persona: document.getElementById("personaTag").textContent, disabled: document.getElementById("genBtn").disabled })`);
+        // rent preset: income 96000, expenses 21600+18000+4800+12000 = 56400, net 39600, rate 41.25%
+        assert(r.rate.includes("41.25"), "rent rate: " + r.rate);
+        assert(r.expense.includes("56,400"), "rent expense: " + r.expense);
+        assert(r.net.includes("39,600"), "rent net: " + r.net);
+        assert(r.persona.includes("稳健攒钱大师"), "rent persona: " + r.persona);
+        assert(r.disabled === false, "generate button still disabled");
+        await evaluate(cdp, `document.querySelector('#mode button[data-mode="month"]').click()`);
+        await sleep(150);
+        const m = await evaluate(cdp, `({ rate: document.getElementById("rateText").textContent, income: document.getElementById("income").value })`);
+        assert(m.rate.includes("41.25"), "month mode changed rate: " + m.rate);
+        assert(m.income === "8000", "month mode income: " + m.income);
+        await evaluate(cdp, `document.getElementById("genBtn").click()`);
+        await sleep(300);
+        const c = await evaluate(cdp, `({ shown: document.getElementById("mask").className.includes("show"), png: (document.getElementById("cardImg").src || "").slice(0, 22) })`);
+        assert(c.shown, "archive card modal not shown");
+        assert(c.png === "data:image/png;base64,", "archive card not a png: " + c.png);
+        await evaluate(cdp, `document.getElementById("closeBtn").click(); document.getElementById("clearBtn").click()`);
+        await sleep(150);
+        const e = await evaluate(cdp, `({ rate: document.getElementById("rateText").textContent, disabled: document.getElementById("genBtn").disabled, shown: document.getElementById("mask").className.includes("show") })`);
+        assert(e.rate.trim() === "—" && e.disabled === true && e.shown === false, "clear did not reset: " + JSON.stringify(e));
+        assert(errors.length === 0, "console errors: " + errors.join("; "));
+      });
+    });
+
     await check("back navigation returns to hub", async () => {
       await withPage(debugPort, async (cdp, errors) => {
         await goto(cdp, origin + "/railway-fee-calc/");
@@ -334,6 +365,11 @@ async function main() {
         await sleep(300);
         const href2 = await evaluate(cdp, `location.pathname + " | " + document.querySelector("h1").textContent`);
         assert(href2.includes("日常账本工具"), "bonus back did not reach hub: " + href2);
+        await goto(cdp, origin + "/annual-ledger-2026/");
+        await evaluate(cdp, `document.querySelector("a.back").click()`);
+        await sleep(300);
+        const href3 = await evaluate(cdp, `location.pathname + " | " + document.querySelector("h1").textContent`);
+        assert(href3.includes("日常账本工具"), "annual back did not reach hub: " + href3);
         assert(errors.length === 0, "console errors: " + errors.join("; "));
       });
     });
