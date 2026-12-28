@@ -30,6 +30,15 @@ Compares separate taxation of a year-end bonus with combining it into comprehens
   财政部 税务总局公告 2023 年第 30 号。单独计税政策适用至 2027 年 12 月 31 日。
 - Page: [`bonus-tax-calc/`](./bonus-tax-calc/)
 
+### 3. 2026 Annual Ledger Archive · 2026年度账单存档器
+
+Enter 2026 after-tax income and four spending categories (housing, food, commute, shopping/entertainment), by year or by month. It calculates the annual savings rate, net savings, average daily spending, and spending breakdown, assigns a yearly ledger persona, and draws a shareable archive card locally in the browser.
+
+填入 2026 年税后收入和住房、餐饮、通勤、购物娱乐四项开销（支持按年或按月填写），算出年度储蓄率、净攒下金额、日均花销和支出结构，给出年度账单人设，并在浏览器本地生成可保存的存档卡。
+
+- Page: [`annual-ledger-2026/`](./annual-ledger-2026/)
+- Live / 在线体验: [https://xiangzongao0922.github.io/daily-ledger-tools/annual-ledger-2026/](https://xiangzongao0922.github.io/daily-ledger-tools/annual-ledger-2026/)
+
 Results are for reference only. Actual charges follow 12306, the station, or the withholding filing.
 
 计算结果仅供参考，实际以铁路 12306、车站或扣缴申报为准。
