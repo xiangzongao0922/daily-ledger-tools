@@ -8,6 +8,32 @@ Zero-dependency, mobile-first Chinese personal finance and daily calculation too
 
 **Repository / 仓库:** [https://github.com/xiangzongao0922/daily-ledger-tools](https://github.com/xiangzongao0922/daily-ledger-tools)
 
+
+## Screenshots / 界面截图
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/home.png" alt="工具集首页，三张工具卡片" width="420" /><br />
+      首页 · Home
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/railway-fee-calc.png" alt="12306 火车票退改签计算器结果" width="280" /><br />
+      12306 退改签计算器 · Refund &amp; change fees
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/bonus-tax-calc.png" alt="年终奖个税对比器结果" width="280" /><br />
+      年终奖个税对比器 · Bonus tax comparison
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/annual-ledger-2026.png" alt="2026年度账单存档器示例结果" width="280" /><br />
+      2026年度账单存档器 · Annual ledger archive
+    </td>
+  </tr>
+</table>
+
 ## Tools / 工具
 
 ### 1. 12306 Train Ticket Refund & Change Fee Calculator · 火车票退改签计算器
@@ -36,6 +62,8 @@ Enter 2026 after-tax income and four spending categories (housing, food, commute
 
 填入 2026 年税后收入和住房、餐饮、通勤、购物娱乐四项开销（支持按年或按月填写），算出年度储蓄率、净攒下金额、日均花销和支出结构，给出年度账单人设，并在浏览器本地生成可保存的存档卡。
 
+- **Calculation / 计算口径:** Savings rate = net savings / after-tax income. Switching between yearly and monthly entry converts amounts by 12 months. The share card is drawn locally with Canvas.  
+  储蓄率 = 净结余 / 税后总收入。按年 / 按月切换时，金额自动按 12 个月折算。分享卡片由浏览器本地 Canvas 生成。
 - Page: [`annual-ledger-2026/`](./annual-ledger-2026/)
 - Live / 在线体验: [https://xiangzongao0922.github.io/daily-ledger-tools/annual-ledger-2026/](https://xiangzongao0922.github.io/daily-ledger-tools/annual-ledger-2026/)
 
